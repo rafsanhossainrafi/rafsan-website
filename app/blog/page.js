@@ -1,0 +1,3 @@
+import Site from "../../components/Site";
+export const metadata={title:"Insights & Learning | Rafsan Hossain Rafi",description:"Thoughts, tutorials, experiences, and ideas from the digital journey of Rafsan Hossain Rafi.",openGraph:{title:"Insights & Learning | Rafsan Hossain Rafi",description:"Thoughts, tutorials, experiences, and ideas from the digital journey of Rafsan Hossain Rafi."},twitter:{card:"summary_large_image",title:"Insights & Learning | Rafsan Hossain Rafi",description:"Thoughts, tutorials, experiences, and ideas from the digital journey of Rafsan Hossain Rafi."}};
+export default function Page(){return <Site view="blog"/>}
