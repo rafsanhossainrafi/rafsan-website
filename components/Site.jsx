@@ -204,6 +204,8 @@ export default function Site({view="home",slug}){
  const [admin,setAdmin]=useState(false),[tab,setTab]=useState("dashboard"),[payMethod,setPayMethod]=useState("bKash");
  const [editPost,setEditPost]=useState(null),[editCourse,setEditCourse]=useState(null),[editSkill,setEditSkill]=useState(null); // null | "new" | slug/id
  const [notice,setNotice]=useState(""),[nextPath,setNextPath]=useState(""),[contactMailto,setContactMailto]=useState("");
+ const [menuOpen,setMenuOpen]=useState(false);
+ useEffect(()=>{if(!menuOpen)return;const close=e=>{if(e.key==="Escape")setMenuOpen(false)};document.addEventListener("keydown",close);return ()=>document.removeEventListener("keydown",close)},[menuOpen]);
 
  useEffect(()=>{
   const accs=(store.get("rr_accounts",[])||[]).map(a=>({...a,email:normEmail(a.email)}));
@@ -1159,7 +1161,8 @@ export default function Site({view="home",slug}){
  const payNumber=payMethod==="Nagad"?S.nagad:S.bkash;
 
  return <><header><div className="wrap nav"><a className="logo" href="/" style={{fontSize:15,letterSpacing:.4,whiteSpace:"nowrap"}}>RAFSAN HOSSAIN <b>RAFI.</b></a>
- <nav>{navLinks.map(([k,href,label])=><a key={k} href={href} className={activeNav===k?"active":""}
+ <button type="button" className={"menu-btn"+(menuOpen?" open":"")} aria-label={menuOpen?"Close menu":"Open menu"} aria-expanded={menuOpen} aria-controls="main-nav" onClick={()=>setMenuOpen(!menuOpen)}><span></span><span></span><span></span></button>
+ <nav id="main-nav" className={menuOpen?"open":""}>{navLinks.map(([k,href,label])=><a key={k} href={href} className={activeNav===k?"active":""} onClick={()=>setMenuOpen(false)}
   aria-current={activeNav===k?"page":undefined}>{label}</a>)}</nav>
  <div className="header-actions"><button className="btn ghost" onClick={toggle}>{theme==="dark"?"☀ Light":"🌙 Dark"}</button>
  <a className="btn ghost" href={user?"/dashboard":"/login"}>{user?user.name:"Login"}</a>
