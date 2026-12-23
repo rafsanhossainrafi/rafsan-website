@@ -1,0 +1,3 @@
+import Site from "../../components/Site";
+export const metadata={title:"Contact Rafsan Hossain Rafi | Projects & Collaborations",description:"Have a project, business idea, or collaboration opportunity? Contact Rafsan Hossain Rafi to start a conversation.",openGraph:{title:"Contact Rafsan Hossain Rafi | Projects & Collaborations",description:"Have a project, business idea, or collaboration opportunity? Contact Rafsan Hossain Rafi to start a conversation."},twitter:{card:"summary_large_image",title:"Contact Rafsan Hossain Rafi | Projects & Collaborations",description:"Have a project, business idea, or collaboration opportunity? Contact Rafsan Hossain Rafi to start a conversation."}};
+export default function Page(){return <Site view="contact"/>}
