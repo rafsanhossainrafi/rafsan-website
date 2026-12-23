@@ -1125,7 +1125,7 @@ export default function Site({view="home",slug}){
  const activeNav=view==="course"?"courses":(view==="blog"||view==="post")?"tutorials":view;
  const payNumber=payMethod==="Nagad"?S.nagad:S.bkash;
 
- return <><header><div className="wrap nav"><a className="logo" href="/" style={{fontSize:15,letterSpacing:.4,whiteSpace:"nowrap"}}>RAFSAN HOSSAIN RAFI<b>.</b></a>
+ return <><header><div className="wrap nav"><a className="logo" href="/" style={{fontSize:15,letterSpacing:.4,whiteSpace:"nowrap"}}>RAFSAN HOSSAIN <b>RAFI.</b></a>
  <nav>{navLinks.map(([k,href,label])=><a key={k} href={href} className={activeNav===k?"active":""}
   aria-current={activeNav===k?"page":undefined}>{label}</a>)}</nav>
  <div className="header-actions"><button className="btn ghost" onClick={toggle}>{theme==="dark"?"☀ Light":"🌙 Dark"}</button>
@@ -1278,16 +1278,16 @@ export default function Site({view="home",slug}){
 
  <footer><div className="wrap">
   <div className="footer-grid">
-   <div><p className="logo" style={{fontSize:16,letterSpacing:.4,margin:"0 0 8px",color:"var(--ink)"}}>RAFSAN HOSSAIN RAFI<b>.</b></p>
+   <div className="footer-brand"><p className="logo" style={{fontSize:16,letterSpacing:.4,margin:"0 0 8px",color:"var(--ink)"}}>RAFSAN HOSSAIN <b>RAFI.</b></p>
    <p style={{margin:"0 0 8px"}}>Digital Professional | Web Designer | Digital Marketer</p>
    <p style={{margin:0}}>{SEC.footerText}</p>{socialIcons("footer-social")}</div>
-   <div><h4 className="footer-h">Quick Links</h4><div className="footer-links">
+   <div className="footer-quick"><h4 className="footer-h">Quick Links</h4><div className="footer-links">
    {[["Home","/"],["About","/about"],["Services","/services"],["Courses","/courses"],["Tutorials","/tutorials"],["Work","/work"],["Contact","/contact"]]
     .map(([label,href])=><a key={label} href={href}>{label}</a>)}</div></div>
-   <div><h4 className="footer-h">Services</h4><div className="footer-links">
+   <div className="footer-services"><h4 className="footer-h">Services</h4><div className="footer-links">
    {["Web Design","Digital Marketing","Meta Marketing","Social Media Management","Video Editing","Graphic Design","Generative AI"]
     .map(label=><a key={label} href="/services">{label}</a>)}</div></div>
-   <div><h4 className="footer-h">Connect</h4><div className="footer-links">
+   <div className="footer-connect"><h4 className="footer-h">Connect</h4><div className="footer-links">
    <a href="/login">Login</a><a href="/dashboard">Dashboard</a><a href="/courses">Courses</a>
    <a href="/tutorials">Tutorials</a><a href="/Rafsan_Hossain_CV.pdf" download>Download CV</a>
    <a href={"mailto:"+S.email}>Email</a><a href="/admin">Admin</a></div></div>
@@ -1295,7 +1295,7 @@ export default function Site({view="home",slug}){
   <div className="footer-bottom">
    <span>© {new Date().getFullYear()} Rafsan Hossain Rafi. All Rights Reserved.</span>
    <span>Designed with creativity and built with passion.</span>
-   <span>{H.tagline||"Building Digital Experiences. Creating Meaningful Impact."}</span>
+   <span className="footer-tagline">{H.tagline||"Building Digital Experiences. Creating Meaningful Impact."}</span>
   </div>
  </div></footer></>;
 }
