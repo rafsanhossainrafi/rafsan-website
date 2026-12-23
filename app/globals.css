@@ -274,3 +274,22 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 .oauth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:14px 0;font-size:13px}
 .oauth-divider:before,.oauth-divider:after{content:"";height:1px;background:var(--line);flex:1}
 @media(max-width:560px){.oauth-buttons{grid-template-columns:1fr}}
+
+/* Mobile three-line (hamburger) menu; desktop unchanged */
+.menu-btn{display:none}
+@media(max-width:860px){
+ .nav{height:auto;flex-wrap:wrap;padding:12px 0;row-gap:10px}
+ .logo{margin-right:auto}
+ .menu-btn{order:2;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--ink);cursor:pointer}
+ .menu-btn span{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;transition:.25s}
+ .menu-btn.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ .menu-btn.open span:nth-child(2){opacity:0}
+ .menu-btn.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ .header-actions{order:3;flex-basis:100%;margin-left:0;justify-content:flex-end}
+ .header-actions .btn{flex:1}
+ nav{order:4;flex-basis:100%;margin-left:0;display:none;flex-direction:column;gap:4px;overflow:visible;padding:8px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+ nav.open{display:flex}
+ nav a{width:100%;min-height:44px;padding:10px 14px;border-radius:12px}
+ nav a.active{background:linear-gradient(135deg,#ff5a3c,var(--accent));color:#fff;font-weight:700}
+ html{scroll-padding-top:132px}section[id]{scroll-margin-top:132px}
+}
