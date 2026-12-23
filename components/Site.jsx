@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {supabase} from "../lib/supabase";
+import {supabase,ADMIN_EMAIL} from "../lib/supabase";
 import {seedCms,demoVideos,profileHighlights,philosophy,vision,experience,education,whyWorkWithMe,journey,workCategories,courseCategories,courseStatuses,proficiencyOptions} from "../lib/data";
 
 // Step 5: ERP-style admin panel + CMS.
@@ -215,7 +215,7 @@ export default function Site({view="home",slug}){
   if(em&&!acc)localStorage.removeItem("rr_session");
   setOrders((store.get("rr_orders",[])||[]).map(o=>({...o,email:normEmail(o.email),id:o.id||o.at||uid()})));
   setMessages(store.get("rr_messages",[]));
-  setAdmin(store.get("rr_admin",false)===true);
+  localStorage.removeItem("rr_admin");
   const saved=store.get("rr_cms",null);if(saved)setCms(mergeCms(saved));
   const t=store.get("rr_theme","dark");setTheme(t);document.documentElement.dataset.theme=t;
   const params=new URLSearchParams(location.search);
@@ -227,7 +227,7 @@ export default function Site({view="home",slug}){
    const email=normEmail(u.email),name=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||email.split("@")[0];
    const accs=store.get("rr_accounts",[])||[];
    if(!accs.find(a=>normEmail(a.email)===email)){const next=[...accs,{name,email,verified:true,provider:u.app_metadata&&u.app_metadata.provider,at:new Date().toISOString()}];store.set("rr_accounts",next);setAccounts(next)}
-   store.set("rr_session",email);setUser({name,email});
+   store.set("rr_session",email);setUser({name,email});setAdmin(email===ADMIN_EMAIL);
    const params=new URLSearchParams(location.search);
    if(location.pathname==="/login"&&(location.hash.includes("access_token")||params.get("code")))location.href=safeNext(params.get("next"))||"/dashboard"};
   supabase.auth.getSession().then(({data})=>apply(data.session));
@@ -403,9 +403,12 @@ export default function Site({view="home",slug}){
    setContactMailto(mailto);
    setMsg("Demo Mode: your message was saved only in this browser's demo admin inbox — it has NOT reached Rafsan yet. To reach him now, use the \u201cSend via Email instead\u201d button below. Once Supabase is connected, Send Message will deliver straight to his admin inbox.");e.target.reset()}
   if(kind==="admin"){
-   if(String(f.get("email")||"").toLowerCase()==="admin@rafsan.local"&&f.get("password")==="admin123"){
-    store.set("rr_admin",true);setAdmin(true);setMsg("Welcome, Admin (Demo login). Everything you change here updates the website immediately in this browser.")}
-   else setMsg("Wrong admin email or password. Demo admin: admin@rafsan.local / admin123")}};
+   const email=normEmail(f.get("email"));
+   if(!supabase){setMsg("Admin login is not configured yet. Connect Supabase and set NEXT_PUBLIC_ADMIN_EMAIL.");return}
+   if(email!==ADMIN_EMAIL){setMsg("This email is not authorized for admin access.");return}
+   const {data,error}=await supabase.auth.signInWithPassword({email,password:String(f.get("password")||"")});
+   if(error||!data.user){setMsg("Wrong admin email or password.");return}
+   setAdmin(true);setMsg("Welcome, Admin.")}};
 
  // ---------- Public site sections (all content comes from cms) ----------
  const renderServices=()=><section><h2>{SEC.servicesTitle}</h2>{SEC.servicesIntro&&<p className="muted" style={{marginTop:-12,marginBottom:20}}>{SEC.servicesIntro}</p>}
@@ -1155,25 +1158,24 @@ export default function Site({view="home",slug}){
    <div><label>Digitopol URL</label><input name="digitopol" defaultValue={S.digitopol}/></div></div>
    <button className="btn red shine">Save Settings</button></form>
   <div className="card" style={{marginTop:16}}><h3>Demo Data</h3>
-   <p className="muted">Demo admin login: <b>admin@rafsan.local / admin123</b> — change this before going live (real admin login comes with Supabase Auth).
-   In Demo Mode all changes are saved in this browser only (localStorage <b>rr_cms</b>).</p>
+<p className="muted">Admin access is limited to the configured admin email.</p>
    <button className="btn danger" onClick={()=>{if(confirm("Reset all website content (hero, services, courses, posts, media, settings) back to the original demo seed? Orders, students and messages are kept."))
     saveCms(seedCms(),"Website content reset to the original demo seed.")}}>Reset Website Content to Demo Seed</button></div></div>;
 
  const adminTabs=[["dashboard","Dashboard"],["posts","Posts"],["courses","Courses"],["reviews","Reviews"],["skills","Skills"],["orders","Orders & Enrollments"],
   ["students","Students"],["categories","Categories"],["sections","Services & Sections"],["media","Media"],["messages","Messages"],["settings","Settings"]];
  const renderAdmin=()=>{
-  if(!admin)return <section className="admin-login"><span className="pill warn">Demo Admin</span><h2>Admin Panel</h2>
+  if(!admin)return <section className="admin-login"><span className="pill">Admin</span><h2>Admin Panel</h2>
    <form className="card form admin-login-card" onSubmit={e=>submit(e,"admin")}>
-   <label>Admin email</label><input name="email" type="email" required placeholder="admin@rafsan.local"/>
+   <label>Admin email</label><input name="email" type="email" required placeholder="Your admin email" autoComplete="username"/>
    <label>Password</label><input name="password" type="password" required placeholder="••••••••"/>
    <button className="btn red shine" style={{width:"100%"}}>Admin Login</button>
-   <p className="muted">Demo login: <b>admin@rafsan.local / admin123</b> — labelled Demo; change it before going live.</p></form></section>;
+   <p className="muted">Use your private admin email and password.</p></form></section>;
   const unread=messages.filter(m=>!m.read).length,pendingCount=orders.filter(o=>o.status==="Pending").length,pendingReviews=(cms.courseReviews||[]).filter(r=>r.status==="pending").length;
   return <section><div className="row" style={{justifyContent:"space-between"}}>
-   <div><span className="pill warn">Demo Admin</span><h2 style={{margin:"10px 0 0"}}>Admin Panel</h2>
-   <p className="muted">One panel for the whole website: posts, courses, reviews, skills, orders & enrollments, students, services, media, messages and settings. Changes update the site immediately (Demo Mode: saved in this browser).</p></div>
-   <button className="btn ghost" onClick={()=>{localStorage.removeItem("rr_admin");setAdmin(false);setMsg("Admin logged out.")}}>Admin Logout</button></div>
+   <div><span className="pill">Admin</span><h2 style={{margin:"10px 0 0"}}>Admin Panel</h2>
+   <p className="muted">One panel for the whole website: posts, courses, reviews, skills, orders & enrollments, students, services, media, messages and settings. Changes update the site immediately.</p></div>
+   <button className="btn ghost" onClick={async()=>{setAdmin(false);localStorage.removeItem("rr_session");setUser(null);if(supabase)await supabase.auth.signOut();setMsg("Admin logged out.")}}>Admin Logout</button></div>
   <div className="side" style={{marginTop:10}}>
    <div className="admin-nav">{adminTabs.map(([k,label])=><button key={k} className={tab===k?"active":""} onClick={()=>setTab(k)}>
     {label}{k==="orders"&&pendingCount?" ("+pendingCount+")":""}{k==="reviews"&&pendingReviews?" ("+pendingReviews+")":""}{k==="messages"&&unread?" ("+unread+")":""}</button>)}</div>
