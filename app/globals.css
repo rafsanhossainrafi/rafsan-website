@@ -113,3 +113,17 @@ nav a{padding:8px 11px;white-space:nowrap}
 .service-card{display:flex;flex-direction:column;height:100%}
 .service-card ul{margin-bottom:24px}
 .service-card .service-btn{margin-top:auto;align-self:flex-start}
+
+/* Profile photos (dark/light) + centered service buttons */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:44px;align-items:center}
+.hero-photo{margin:0;justify-self:end;width:min(100%,420px)}
+.hero-photo img,.about-photo{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center;border-radius:28px;border:1px solid var(--line);display:block;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.about-photo{margin-bottom:18px}
+.service-card .service-btn{align-self:center;margin-top:auto;text-align:center}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-photo{justify-self:start;width:min(100%,380px)}}
+.service-grid{align-items:stretch}.service-card{display:flex;flex-direction:column;height:100%}
+
+.social-icons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero-social{margin-top:16px}.footer-social{margin-top:18px}
+.social-icon{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:.25s}
+.social-icon:hover{transform:translateY(-3px);background:linear-gradient(135deg,#ff6a3d,var(--accent) 55%,#d81f14);color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(255,59,47,.35)}
