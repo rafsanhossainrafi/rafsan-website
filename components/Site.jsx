@@ -680,7 +680,7 @@ export default function Site({view="home",slug}){
   <button className="btn ghost" onClick={()=>copyText(S.email,"Email address")}>Copy Email</button></div>
   <p style={{marginTop:18}}><b>WhatsApp</b><br/>{S.whatsapp?<a href={"https://wa.me/"+String(S.whatsapp).replace(/[^0-9]/g,"")}>{S.whatsapp}</a>
    :<span className="muted">Number placeholder — will be added from admin settings.</span>}</p>
-  <h3 style={{marginTop:18}}>Connect With Me</h3>
+  <h3 style={{marginTop:4}}>Connect With Me</h3>
   <p>Follow my journey, explore my work, and stay connected through my social platforms.</p>
   <div className="card-actions">{socialIcons()}{cvButton()}</div></div>
   <form className="card" onSubmit={e=>submit(e,"contact")}>
