@@ -1,0 +1,1 @@
+export default function robots(){const base=process.env.NEXT_PUBLIC_SITE_URL||"https://your-domain.example";return {rules:{userAgent:"*",allow:"/",disallow:["/admin","/dashboard","/checkout","/login"]},sitemap:base+"/sitemap.xml"}}
