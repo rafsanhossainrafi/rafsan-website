@@ -1133,8 +1133,8 @@ export default function Site({view="home",slug}){
  const adminTabs=[["dashboard","Dashboard"],["posts","Posts"],["courses","Courses"],["reviews","Reviews"],["skills","Skills"],["orders","Orders & Enrollments"],
   ["students","Students"],["categories","Categories"],["sections","Services & Sections"],["media","Media"],["messages","Messages"],["settings","Settings"]];
  const renderAdmin=()=>{
-  if(!admin)return <section><span className="pill warn">Demo Admin</span><h2 style={{marginTop:14}}>Admin Panel</h2>
-   <form className="card form" onSubmit={e=>submit(e,"admin")} style={{margin:0}}>
+  if(!admin)return <section className="admin-login"><span className="pill warn">Demo Admin</span><h2>Admin Panel</h2>
+   <form className="card form admin-login-card" onSubmit={e=>submit(e,"admin")}>
    <label>Admin email</label><input name="email" type="email" required placeholder="admin@rafsan.local"/>
    <label>Password</label><input name="password" type="password" required placeholder="••••••••"/>
    <button className="btn red shine" style={{width:"100%"}}>Admin Login</button>
