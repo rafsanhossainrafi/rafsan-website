@@ -127,3 +127,34 @@ nav a{padding:8px 11px;white-space:nowrap}
 .hero-social{margin-top:16px}.footer-social{margin-top:18px}
 .social-icon{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:.25s}
 .social-icon:hover{transform:translateY(-3px);background:linear-gradient(135deg,#ff6a3d,var(--accent) 55%,#d81f14);color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(255,59,47,.35)}
+
+/* ===== Alignment audit: equal-height cards site-wide, buttons bottom-centred =====
+   Every grid row stretches; every card is a full-height flex column; the
+   button row (.card-actions) / card footer (.card-foot) is pushed to the
+   bottom with margin-top:auto and centred horizontally. Badge rows reserve
+   a consistent height so card titles start on the same line even when one
+   card's badges (e.g. Premium) wrap onto a second line. */
+.grid,.stat-grid{align-items:stretch}
+.grid>.card,.stat-grid>.card{display:flex;flex-direction:column;height:100%}
+.card-actions{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center}
+.card-foot{margin-top:auto;padding-top:14px}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;align-content:flex-start;min-height:30px}
+/* Course cards carry 4 badges (category/status/Demo/Premium) which wrap to
+   two lines at card width — reserve both lines so titles align. */
+.badge-row.tall{min-height:72px}
+@media(min-width:480px) and (max-width:559px){.badge-row.tall{min-height:30px}}
+/* Skill progress, stat values and video meta sit on the card's bottom line */
+.skill-card .card-foot{padding-top:14px}
+.stat b{margin-top:auto}
+.video-card .card-foot{padding-top:12px}
+/* Dashboard change-email / change-password forms fill their card */
+.card-form{display:flex;flex-direction:column;flex:1}
+.card-form>.btn{margin-top:auto}
+/* Footer columns equal height; social icons rest on the bottom line */
+.footer-grid{align-items:stretch}
+.footer-grid>div{display:flex;flex-direction:column}
+.footer-social{margin-top:auto;padding-top:18px}
+/* Timeline rows: card fills the row, title vertically centred */
+.timeline-item{align-items:stretch}
+.timeline-item .card{display:flex;align-items:center}
+.timeline-dot{align-self:center}
