@@ -374,10 +374,10 @@ export default function Site({view="home",slug}){
 
  // ---------- Public site sections (all content comes from cms) ----------
  const renderServices=()=><section><h2>{SEC.servicesTitle}</h2>{SEC.servicesIntro&&<p className="muted" style={{marginTop:-12,marginBottom:20}}>{SEC.servicesIntro}</p>}
-  <div className="grid">{cms.services.map((entry,i)=>{const svc=normService(entry);
-   return <div className="card" key={svc.title+i}><h3>{svc.title}</h3>{svc.desc&&<p>{svc.desc}</p>}
+  <div className="grid service-grid">{cms.services.map((entry,i)=>{const svc=normService(entry);
+   return <div className="card service-card" key={svc.title+i}><h3>{svc.title}</h3>{svc.desc&&<p>{svc.desc}</p>}
    <ul>{svc.items.map(x=><li key={x}>{x}</li>)}</ul>
-   <a className="btn ghost" href="/contact">Contact Me</a></div>})}</div></section>;
+   <a className="btn ghost service-btn" href="/contact">Contact Me</a></div>})}</div></section>;
 
  const renderWhy=()=><section><h2>Why Work With Me</h2>
   <div className="grid">{whyWorkWithMe.map(([title,text])=><div className="card" key={title}>
