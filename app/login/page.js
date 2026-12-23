@@ -1,0 +1,1 @@
+import Site from "../../components/Site";export const metadata={title:"Login — Rafsan Hossain Rafi",description:"Sign in or create an account to purchase courses.",robots:{index:false,follow:false}};export default function Page(){return <Site view="login"/>}
