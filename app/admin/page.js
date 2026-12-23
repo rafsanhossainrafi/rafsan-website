@@ -1,0 +1,1 @@
+import Site from "../../components/Site";export const metadata={title:"Admin Panel — Rafsan Hossain Rafi",description:"Private admin panel.",robots:{index:false,follow:false}};export default function Page(){return <Site view="admin"/>}
