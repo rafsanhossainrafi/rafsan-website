@@ -1,0 +1,1 @@
+import Site from "../../components/Site";export const metadata={title:"Student Dashboard — Rafsan Hossain Rafi",description:"Your purchased courses and orders.",robots:{index:false,follow:false}};export default function Page(){return <Site view="dashboard"/>}
