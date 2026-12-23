@@ -263,17 +263,14 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
  .footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 
-/* Google/Facebook OAuth */
-.oauth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+/* Google OAuth (email login below) */
+.oauth-buttons{display:grid;grid-template-columns:1fr;gap:12px;margin:16px 0 8px}
 .btn.oauth{width:100%;gap:10px;background:var(--panel);color:var(--ink)}
-.btn.oauth.facebook{background:#1877f2;color:#fff;border-color:transparent}
 .oauth-mark{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .oauth-mark svg{width:24px;height:24px;display:block}
-.facebook-mark{width:27px;height:27px}.facebook-mark svg{width:27px;height:27px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28))}
 .oauth-note{text-align:center;font-size:13px}
 .oauth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:14px 0;font-size:13px}
 .oauth-divider:before,.oauth-divider:after{content:"";height:1px;background:var(--line);flex:1}
-@media(max-width:560px){.oauth-buttons{grid-template-columns:1fr}}
 
 /* Mobile three-line (hamburger) menu; desktop unchanged */
 .menu-btn{display:none}
