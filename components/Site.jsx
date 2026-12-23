@@ -1331,7 +1331,7 @@ export default function Site({view="home",slug}){
    <div className="footer-connect"><h4 className="footer-h">Connect</h4><div className="footer-links">
    <a href="/login">Login</a><a href="/dashboard">Dashboard</a><a href="/courses">Courses</a>
    <a href="/tutorials">Tutorials</a><a href="/Rafsan_Hossain_CV.pdf" download>Download CV</a>
-   <a href={"mailto:"+S.email}>Email</a><a href="/admin">Admin</a></div></div>
+   <a href={"mailto:"+S.email}>Email</a></div></div>
   </div>
   <div className="footer-bottom">
    <span>© {new Date().getFullYear()} Rafsan Hossain Rafi. All Rights Reserved.</span>
