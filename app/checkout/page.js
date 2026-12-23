@@ -1,0 +1,1 @@
+import Site from "../../components/Site";export const metadata={title:"Checkout — Rafsan Hossain Rafi",description:"Complete your course purchase.",robots:{index:false,follow:false}};export default function Page(){return <Site view="checkout"/>}
