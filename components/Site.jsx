@@ -409,8 +409,8 @@ export default function Site({view="home",slug}){
      <div className="grid">{visibleSkills.filter(x=>x.category===catName).map(x=><div className="card skill-card" key={x.id||x.name}>
       <div className="row">{skillIcon(x)}<h3 style={{margin:0}}>{x.name}</h3></div>
       {x.desc&&<p>{x.desc}</p>}
-      <div className="row" style={{justifyContent:"space-between",marginBottom:6}}>{skillLabel(x)}</div>
-      {skillBar(x)}
+      <div className="card-foot"><div className="row" style={{justifyContent:"space-between",marginBottom:6}}>{skillLabel(x)}</div>
+      {skillBar(x)}</div>
      </div>)}</div></div>)}
   {!visibleSkills.length&&<div className="card"><p className="muted">Skills will be listed here soon.</p></div>}
  </section>;
@@ -419,11 +419,11 @@ export default function Site({view="home",slug}){
   {SEC.workIntro&&<p className="muted" style={{marginTop:-12,marginBottom:16}}>{SEC.workIntro}</p>}
   <div className="row" style={{marginBottom:20}}>{workCategories.map(c=><span className="pill" key={c}>{c}</span>)}</div>
   <div className="grid">
-  <div className="card"><span className="pill">Web Design</span><h3>Digitopol</h3>
+  <div className="card"><div className="badge-row"><span className="pill">Web Design</span></div><h3>Digitopol</h3>
   <p>An IT &amp; Digital Services initiative — a digital project by Rafsan Hossain Rafi.</p>
-  <a className="btn ghost" href={S.digitopol}>digitopol.com</a></div>
-  <div className="card"><h3>Project Samples Coming Soon</h3><p>{SEC.workDesc}</p>
-  <a className="btn ghost" href="/contact">Request Samples</a></div></div></section>;
+  <div className="card-actions"><a className="btn ghost" href={S.digitopol}>digitopol.com</a></div></div>
+  <div className="card"><div className="badge-row" aria-hidden="true"/><h3>Project Samples Coming Soon</h3><p>{SEC.workDesc}</p>
+  <div className="card-actions"><a className="btn ghost" href="/contact">Request Samples</a></div></div></div></section>;
 
  const enrollButtonLabel=c=>{const mine=user?myOrderFor(c.slug):null;
   if(mine&&mine.status==="Approved")return "Open in Dashboard";
@@ -469,16 +469,16 @@ export default function Site({view="home",slug}){
   <div className="grid" style={{marginTop:18}}>{list.map(c=><div className="card" key={c.slug}>
    {c.image?<img className="card-img" src={c.image} alt={c.title+" thumbnail"}/>
     :<div className="thumb" aria-hidden="true">🎓</div>}
-   <div className="row"><span className="pill">{c.cat}</span>
+   <div className="row badge-row tall"><span className="pill">{c.cat}</span>
     <span className={"pill "+statusPillClass(courseStatus(c))}>{courseStatus(c)}</span>
     {c.demo&&<span className="pill warn">Demo</span>}
     <span className="pill">{c.accessType==="Free"?"Free":"Premium"}</span></div>
    <h3>{c.title}</h3><p>{c.desc}</p>
    {courseMeta(c)}{priceBlock(c)}<DateLine item={c}/><TagChips keywords={c.keywords}/>
-   <div className="row"><a className="btn ghost" href={`/courses/${c.slug}`}>View Course</a>
+   <div className="card-actions"><a className="btn ghost" href={`/courses/${c.slug}`}>View Course</a>
    <button className="btn red shine" onClick={()=>enrollAction(c)}>{enrollButtonLabel(c)}</button></div></div>)}</div>
   {!list.length&&<div className="card" style={{marginTop:18}}><p className="muted">No courses found in this category yet.</p>
-  <button className="btn ghost" onClick={()=>{setQ("");setCat("All")}}>Clear Search</button></div>}</section>};
+  <div className="card-actions"><button className="btn ghost" onClick={()=>{setQ("");setCat("All")}}>Clear Search</button></div></div>}</section>};
 
  const renderCourseDetail=()=>{if(!course||!isPublicCourse(course))return <section><h2>Course not found</h2>
    <p className="muted">This course may be a draft, unpublished, or removed by the admin.</p>
@@ -528,7 +528,7 @@ export default function Site({view="home",slug}){
    <div className="card" style={{marginTop:16}}><h3>Instructor Information</h3>
     <p><b>{course.instructor||"Rafsan Hossain Rafi"}</b></p>
     <p>Digital Professional working across web design, digital marketing, Meta marketing, video editing, graphic design, and generative AI.</p>
-    <a className="btn ghost" href="/about">About the Instructor</a></div>
+    <div className="card-actions"><a className="btn ghost" href="/about">About the Instructor</a></div></div>
    <div className="card" style={{marginTop:16}}><h3>Student Reviews</h3>
     {reviews.length?reviews.map(r=><div className="list-row" key={r.id}><span>
       <span aria-label={r.rating+" out of 5 stars"}>{stars(r.rating)}</span> <b>{r.name}</b>
@@ -553,8 +553,8 @@ export default function Site({view="home",slug}){
      :preEnrolled?"You pre-enrolled earlier — complete enrolment now to unlock this course."
      :course.accessType==="Free"?"Free course — enrol with your account to unlock it instantly."
      :"Manual bKash/Nagad payment. Your course unlocks after admin approval."}</p>
-   <button className="btn red shine" onClick={()=>enrollAction(course)}>{enrollButtonLabel(course)}</button>
-   <p style={{marginTop:12}}><a className="btn ghost" href="/courses">← All Courses</a></p>
+   <div className="card-actions"><button className="btn red shine" onClick={()=>enrollAction(course)}>{enrollButtonLabel(course)}</button>
+   <a className="btn ghost" href="/courses">← All Courses</a></div>
   </div></div></section>};
 
  const renderBlog=preview=>{const cats=["All",...new Set(publishedPosts.map(p=>p.cat).filter(Boolean))];
@@ -566,11 +566,11 @@ export default function Site({view="home",slug}){
   {cats.map(c=><button key={c} className={"btn "+(bcat===c?"red shine":"ghost")} aria-pressed={bcat===c} onClick={()=>setBcat(c)}>{c}</button>)}</div>}
   <div className="grid" style={{marginTop:18}}>{shown.map(x=><div className="card" key={x.slug}>
    {x.image&&<img className="card-img" src={x.image} alt=""/>}
-   <span className="pill">{x.cat}</span><h3>{x.title}</h3><p>{x.desc}</p>
+   <div className="badge-row"><span className="pill">{x.cat}</span></div><h3>{x.title}</h3><p>{x.desc}</p>
    <p className="muted">{x.read}</p><DateLine item={x}/><TagChips keywords={x.keywords}/>
-   <a className="btn red shine" href={`/blog/${x.slug}`}>Read Article</a></div>)}</div>
+   <div className="card-actions"><a className="btn red shine" href={`/blog/${x.slug}`}>Read Article</a></div></div>)}</div>
   {!shown.length&&<div className="card" style={{marginTop:18}}><p className="muted">No tutorials found.</p>
-  <button className="btn ghost" onClick={()=>{setBq("");setBcat("All")}}>Clear Search</button></div>}
+  <div className="card-actions"><button className="btn ghost" onClick={()=>{setBq("");setBcat("All")}}>Clear Search</button></div></div>}
   {preview&&<p style={{marginTop:16}}><a className="btn ghost" href="/tutorials">View All Tutorials</a></p>}</section>};
 
  const renderPost=()=>{const post=publishedPosts.find(x=>x.slug===slug);
@@ -594,10 +594,10 @@ export default function Site({view="home",slug}){
   <a className="btn ghost" href={channel+"?sub_confirmation=1"} target="_blank" rel="noreferrer">Subscribe</a>
   <span className="pill">{videos===null?"Loading latest videos…":live?"Latest videos loaded automatically":"Live feed loads on the deployed site"}</span></div>
   <div className="grid">{live?videos.slice(0,6).map(v=><a className="card video-card" key={v.id} href={v.url} target="_blank" rel="noreferrer">
-   {v.thumbnail&&<img src={v.thumbnail} alt="" loading="lazy"/>}<h3>{v.title}</h3>
-   <p className="muted">{v.published?new Date(v.published).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):""} · Watch on YouTube ▶</p></a>)
-  :demoVideos.map((v,i)=><div className="card video-card" key={i}><div className="thumb">▶</div><span className="pill">Demo</span>
-   <h3>{v.title}</h3><p className="muted">{v.note}. On the live site, real latest videos from {S.youtubeHandle} replace these cards automatically.</p></div>)}</div></section>};
+   {v.thumbnail&&<img src={v.thumbnail} alt="" loading="lazy"/>}<div className="badge-row" aria-hidden="true"/><h3>{v.title}</h3>
+   <p className="muted card-foot">{v.published?new Date(v.published).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):""} · Watch on YouTube ▶</p></a>)
+  :demoVideos.map((v,i)=><div className="card video-card" key={i}><div className="thumb">▶</div><div className="badge-row"><span className="pill">Demo</span></div>
+   <h3>{v.title}</h3><p className="muted card-foot">{v.note}. On the live site, real latest videos from {S.youtubeHandle} replace these cards automatically.</p></div>)}</div></section>};
 
  const renderAbout=()=><><section><span className="pill">About</span><h2 style={{marginTop:14}}>{SEC.aboutTitle}</h2>
   {SEC.aboutIntro&&<p className="muted" style={{marginTop:-12,marginBottom:20}}>{SEC.aboutIntro}</p>}
@@ -620,7 +620,7 @@ export default function Site({view="home",slug}){
    <p>{education.field}<br/>{education.institution}</p></div>
    <div className="card"><h3>Training &amp; Learning Areas</h3>
    <p className="muted">Areas of training and continuous learning:</p>
-   <div className="row">{education.trainingAreas.map(t=><span className="pill" key={t}>{t}</span>)}</div></div></div></section>
+   <div className="row card-foot">{education.trainingAreas.map(t=><span className="pill" key={t}>{t}</span>)}</div></div></div></section>
   {renderWhy()}
   <section><h2>My Journey in the Digital World</h2>
    <div className="timeline">{journey.map((step,i)=><div className="timeline-item" key={step}>
@@ -648,14 +648,14 @@ export default function Site({view="home",slug}){
    :<span className="muted">Number placeholder — will be added from admin settings.</span>}</p>
   <h3 style={{marginTop:18}}>Connect With Me</h3>
   <p>Follow my journey, explore my work, and stay connected through my social platforms.</p>
-  <div className="row">{socialIcons()}{cvButton()}</div></div>
+  <div className="card-actions">{socialIcons()}{cvButton()}</div></div>
   <form className="card" onSubmit={e=>submit(e,"contact")}>
   <label>Full Name</label><input name="name" required placeholder="Your name"/>
   <label>Email Address</label><input name="email" type="email" required placeholder="you@example.com"/>
   <label>Subject</label><select name="subject"><option>Digital Marketing / Meta Ads</option><option>Video Editing</option><option>Web Design</option><option>Graphic Design</option><option>Course Question</option><option>Other</option></select>
   <label>Message</label><textarea name="message" required rows="5" placeholder="Tell me about your project…"/>
-  <button className="btn red shine" style={{width:"100%"}}>Send Message</button>
-  <p className="muted">Your message arrives in the admin panel Messages inbox.</p></form></div>
+  <div className="card-foot"><button className="btn red shine" style={{width:"100%"}}>Send Message</button>
+  <p className="muted">Your message arrives in the admin panel Messages inbox.</p></div></form></div>
   <div className="card" style={{marginTop:16,textAlign:"center"}}>
   <h3>Let's Create Something Meaningful Together.</h3>
   <a className="btn red shine" href={"mailto:"+S.email}>Let's Connect</a></div></section>;
@@ -701,7 +701,7 @@ export default function Site({view="home",slug}){
      {orders.length?[...orders].reverse().slice(0,5).map(o=><div className="list-row" key={o.id||o.at}>
       <span><b>{o.course}</b><br/><span className="muted">{o.email} · {o.method} · TrxID {o.trx} · {money(orderAmount(o))}</span></span>{statusPill(o.status)}</div>)
      :<p className="muted">No orders yet. When a student checks out, the order appears here for approval.</p>}
-     <button className="btn ghost" onClick={()=>setTab("orders")}>All Orders</button></div>
+     <div className="card-actions"><button className="btn ghost" onClick={()=>setTab("orders")}>All Orders</button></div></div>
    </div></div>};
 
  const uniqueSlug=(base,list,except)=>{let s=slugify(base),n=2;const taken=x=>list.some(i=>i.slug===x&&i.slug!==except);
@@ -1054,7 +1054,7 @@ export default function Site({view="home",slug}){
   <div className="grid" style={{marginTop:16}}>{cms.media.length?cms.media.map(m=><div className="card" key={m.id}>
    <img className="card-img" src={m.url} alt={m.name}/><h3>{m.name}</h3>
    <p className="muted" style={{wordBreak:"break-all"}}>{m.url}</p>
-   <div className="row"><button className="btn ghost small" onClick={()=>{navigator.clipboard&&navigator.clipboard.writeText(m.url);setMsg("Image URL copied: "+m.url)}}>Copy URL</button>
+   <div className="card-actions"><button className="btn ghost small" onClick={()=>{navigator.clipboard&&navigator.clipboard.writeText(m.url);setMsg("Image URL copied: "+m.url)}}>Copy URL</button>
    <button className="btn danger small" onClick={()=>{if(confirm("Delete this image from the library?"))
     patchCms(c=>{c.media=c.media.filter(x=>x.id!==m.id)},"Image deleted from the library.")}}>Delete</button></div></div>)
   :<div className="card"><p className="muted">No images yet. Add your first image URL above.</p></div>}</div></div>;
@@ -1238,32 +1238,32 @@ export default function Site({view="home",slug}){
      {o.status==="Approved"?<a className="btn red small" href={"/courses/"+o.slug}>Open Course</a>
       :<span className="row">{statusPill(o.status)}<a className="btn ghost small" href={"/courses/"+o.slug}>View Course</a></span>}</div>)
     :<p>No courses yet. Pre-enroll in an Upcoming course, enrol in a free course, or purchase a premium course — it will appear here.</p>}
-    <a className="btn ghost" href="/courses">View Courses</a></div>
+    <div className="card-actions"><a className="btn ghost" href="/courses">View Courses</a></div></div>
    <div className="card"><h3>Purchase History</h3>
     {purchases.length?purchases.map(o=><p key={o.id||o.at}>{o.course} — {o.method} — {money(orderAmount(o))} — {o.status}</p>)
      :<p>No purchases yet.{myOrders.length?" Pre-enrollments are free and listed under My Courses.":""}</p>}</div>
    <div className="card"><h3>Profile</h3><p>{user.name}<br/><span className="muted">{user.email}</span></p>
     <p className="muted">Your courses stay tied to this account: logout hides them, logging back in restores access.</p>
-    <button className="btn ghost" onClick={()=>{localStorage.removeItem("rr_session");setUser(null);
-     setMsg("Logged out. Your courses are hidden until you log in again.")}}>Logout</button></div>
+    <div className="card-actions"><button className="btn ghost" onClick={()=>{localStorage.removeItem("rr_session");setUser(null);
+     setMsg("Logged out. Your courses are hidden until you log in again.")}}>Logout</button></div></div>
    </div>
    <div className="grid" style={{marginTop:16}}>
    <div className="card"><h3>Change Email</h3>
     {account.pendingEmail?<>
      <p className="muted">A verification code was sent to <b>{account.pendingEmail}</b> (Demo Mode shows the code in the message above; valid 15 minutes). Your email changes only after you confirm the code, and your courses move with your account.</p>
-     <form onSubmit={e=>submit(e,"changeEmailConfirm")}>
+     <form className="card-form" onSubmit={e=>submit(e,"changeEmailConfirm")}>
       <label>Verification Code</label><input name="code" required inputMode="numeric" autoComplete="one-time-code" placeholder="123456"/>
       <button className="btn red shine" style={{width:"100%"}}>Confirm New Email</button></form>
      <form onSubmit={e=>submit(e,"changeEmailCancel")} style={{marginTop:10}}>
       <button className="btn ghost" style={{width:"100%"}}>Cancel Email Change</button></form></>
-    :<form onSubmit={e=>submit(e,"changeEmailRequest")}>
+    :<form className="card-form" onSubmit={e=>submit(e,"changeEmailRequest")}>
       <label>New Email</label><input name="newEmail" type="email" required placeholder="new@example.com" autoComplete="email"/>
       <label>Current Password</label><input name="currentPassword" type="password" required autoComplete="current-password"/>
       <button className="btn red shine" style={{width:"100%"}}>Send Verification Code</button>
       <p className="muted">We verify the new email with a code before switching your account to it.</p></form>}
    </div>
    <div className="card"><h3>Change Password</h3>
-    <form onSubmit={e=>submit(e,"changePassword")}>
+    <form className="card-form" onSubmit={e=>submit(e,"changePassword")}>
      <label>Current Password</label><input name="currentPassword" type="password" required autoComplete="current-password"/>
      <label>New Password</label><input name="newPassword" type="password" required minLength={6} autoComplete="new-password"/>
      <label>Confirm New Password</label><input name="confirmPassword" type="password" required minLength={6} autoComplete="new-password"/>
