@@ -1173,12 +1173,12 @@ export default function Site({view="home",slug}){
  {msg&&<div className="demo" role="status">{msg}</div>}
 
  {view==="home"&&<><div className="hero"><div className="hero-grid"><div className="hero-copy"><span className="pill">{H.badge}</span>
-  {H.name&&<p style={{margin:"18px 0 0",fontWeight:800,letterSpacing:1.2,fontSize:15,color:"var(--ink)"}}>{H.name}</p>}
-  {H.positioning&&<p style={{margin:"6px 0 0",fontSize:16}}>{H.positioning}</p>}{socialIcons("hero-social")}
+  {H.name&&<p className="hero-name">{H.name}</p>}
+  {H.positioning&&<p className="hero-roles">{H.positioning}</p>}{socialIcons("hero-social")}
   <h1>{H.title}</h1>
-  <p>{H.subtitle}</p><p>{H.subtitle2}</p>
-  {H.tagline&&<p style={{fontWeight:700,color:"var(--ink)"}}>{H.tagline}</p>}
-  <div className="row"><a className="btn red shine" href={H.primaryHref}>{H.primaryLabel}</a>
+  <p className="hero-lead">{H.subtitle}</p><p className="hero-line">{H.subtitle2}</p>
+  {H.tagline&&<p className="hero-tagline">{H.tagline}</p>}
+  <div className="row hero-cta"><a className="btn red shine" href={H.primaryHref}>{H.primaryLabel}</a>
   <a className="btn ghost" href={H.secondaryHref}>{H.secondaryLabel}</a>{cvButton()}</div>
 </div>
   {profilePhoto&&<figure className="hero-photo"><img src={profilePhoto} alt="Rafsan Hossain Rafi — professional portrait"/></figure>}
