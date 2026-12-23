@@ -319,3 +319,81 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 @media(max-width:980px){.hero{padding:48px 0 44px}.hero-grid{gap:36px}}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-photo{justify-self:start;width:min(100%,380px)}.hero h1{margin:22px 0 18px}}
 @media(max-width:560px){.hero{padding:36px 0 40px}.hero h1{font-size:clamp(36px,10.5vw,48px);letter-spacing:-1px}.hero p.hero-lead{font-size:16.5px}.hero-cta{margin-top:22px}}
+
+/* ===== Margin / padding / alignment audit (full site) =====
+   One spacing rhythm everywhere: 56px section padding (44px tablet/phone),
+   24px card padding, 16px grid gaps, 14px paragraph/list bottom margin,
+   10px heading-to-text gap, 48px buttons/inputs (40px small/header).
+   Previously browser-default margins (p/h3/h4/ul = 1em) leaked into cards,
+   so card tops had ~43px of space vs 24px at the bottom, and stacked
+   sections doubled up to a 112px gap. */
+body{line-height:1.6}
+h2{line-height:1.12}
+h3{margin:0 0 10px;line-height:1.3}
+h4{margin:16px 0 8px;line-height:1.35}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+.card li:last-child{margin-bottom:0}
+.card>:first-child{margin-top:0!important}
+.card>:last-child{margin-bottom:0!important}
+section+section{padding-top:0}
+section>h2+p.muted{margin:-12px 0 20px}
+main>.demo{margin:20px 0 0}
+main>.demo+.demo{margin-top:12px}
+.pill{line-height:1.35}
+.badge-row{min-height:32px;margin-bottom:12px}
+.card>.pill+h3{margin-top:12px}
+.skill-card>.row{margin-bottom:12px}
+#skills>div:last-child{margin-bottom:0!important}
+.course-meta{margin:0 0 12px}
+.course-price{margin:0 0 10px}
+.date-line{margin:0 0 8px}
+.tag-row{margin:0 0 14px}
+.card-img,.video-card img,.thumb{margin-bottom:16px}
+.article-p{margin:0 0 18px}
+details ul{margin:8px 0 6px}
+/* Grids / columns: one 16px card gap; wider 24px for two-column layouts;
+   minmax(0,...) so long words/emails/URLs can never force overflow */
+.stat-grid{gap:16px}
+.stat{padding:20px}
+.course-layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.side{grid-template-columns:220px minmax(0,1fr);gap:24px}
+.form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.footer-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.oauth-buttons{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.timeline-item .card{padding:20px 24px}
+.admin-nav{padding:16px}
+.list-thumb{flex:none}
+/* Buttons & inputs share one 48px height so rows line up exactly */
+.btn{min-height:48px;line-height:1.25}
+.btn.small{min-height:40px}
+.header-actions .btn{min-height:40px}
+input,select,textarea{line-height:1.4;padding:12px 13px}
+.row>input,.row>select{margin:0}
+label+.row{margin:6px 0 14px}
+.list-row select{width:auto;min-height:40px;padding:8px 10px;margin:0}
+.admin-form label{margin-top:0}
+form:not(.card):not(.admin-form):not(.card-form)>.btn{width:100%}
+/* Form pages (login / checkout / 404): heading + tab row centred,
+   matching the centred admin login */
+section.form>h2{text-align:center}
+section.form>.row{justify-content:center}
+/* Section-footer buttons (View All Skills/Tutorials) and the article
+   CTA card: centred under their grid, like card buttons */
+section>p:has(>.btn){text-align:center}
+.article .card .row{justify-content:center}
+@media(max-width:980px){
+ .course-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+ .side{grid-template-columns:minmax(0,1fr)}
+ .footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:560px){
+ .stat{padding:18px}
+ .timeline-item .card{padding:16px 18px}
+ section>.row>input{flex:1 1 100%;max-width:none!important}
+ .row>.btn:not(.small){flex:1 1 140px}
+ .oauth-buttons{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1180px){.footer-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:980px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.form-grid{grid-template-columns:minmax(0,1fr)}}
