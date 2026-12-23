@@ -1115,9 +1115,9 @@ export default function Site({view="home",slug}){
  return <><header><div className="wrap nav"><a className="logo" href="/" style={{fontSize:15,letterSpacing:.4,whiteSpace:"nowrap"}}>RAFSAN HOSSAIN RAFI<b>.</b></a>
  <nav>{navLinks.map(([k,href,label])=><a key={k} href={href} className={activeNav===k?"active":""}
   aria-current={activeNav===k?"page":undefined}>{label}</a>)}</nav>
- <button className="btn ghost" onClick={toggle}>{theme==="dark"?"☀ Light":"🌙 Dark"}</button>
+ <div className="header-actions"><button className="btn ghost" onClick={toggle}>{theme==="dark"?"☀ Light":"🌙 Dark"}</button>
  <a className="btn ghost" href={user?"/dashboard":"/login"}>{user?user.name:"Login"}</a>
- <a className="btn red shine" href="/contact">Let's Talk</a></div></header>
+ <a className="btn red shine" href="/contact">Let's Talk</a></div></div></header>
 
  <main className="wrap">
  <div className="demo">Demo Mode — connect Supabase to enable real login and database. Admin changes are saved in this browser (rr_cms) until then.</div>
