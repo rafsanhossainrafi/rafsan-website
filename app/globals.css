@@ -293,3 +293,9 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
  nav a.active{background:linear-gradient(135deg,#ff5a3c,var(--accent));color:#fff;font-weight:700}
  html{scroll-padding-top:132px}section[id]{scroll-margin-top:132px}
 }
+
+/* Admin login: badge + heading centered above a card centered on the page */
+.admin-login{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:520px;margin:0 auto;min-height:calc(100vh - 220px)}
+.admin-login .pill{align-self:center}
+.admin-login h2{text-align:center;margin:14px 0 24px}
+.admin-login-card{width:100%;max-width:520px;margin:0 auto;text-align:left}
