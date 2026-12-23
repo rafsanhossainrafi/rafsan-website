@@ -263,3 +263,14 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 @media(max-width:360px){
  .footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+
+/* Google/Facebook OAuth */
+.oauth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+.btn.oauth{width:100%;gap:10px;background:var(--panel);color:var(--ink)}
+.btn.oauth.facebook{background:#1877f2;color:#fff;border-color:transparent}
+.oauth-mark{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.2)}
+.google-mark{background:#fff;color:#4285f4;border:1px solid var(--line)}
+.oauth-note{text-align:center;font-size:13px}
+.oauth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:14px 0;font-size:13px}
+.oauth-divider:before,.oauth-divider:after{content:"";height:1px;background:var(--line);flex:1}
+@media(max-width:560px){.oauth-buttons{grid-template-columns:1fr}}
