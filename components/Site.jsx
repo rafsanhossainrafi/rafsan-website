@@ -196,6 +196,8 @@ function CategoryField({categories,initial}){
  </div>;
 }
 
+function PasswordField(props){const [visible,setVisible]=useState(false);return <div className="password-field"><input {...props} type={visible?"text":"password"}/><button type="button" className="password-eye" aria-label={visible?"Hide password":"Show password"} aria-pressed={visible} onClick={()=>setVisible(!visible)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{!visible&&<path d="m4 4 16 16"/>}</svg></button></div>}
+
 export default function Site({view="home",slug}){
  const [theme,setTheme]=useState("dark"),[user,setUser]=useState(null),[msg,setMsg]=useState(""),[show,setShow]=useState(false);
  const [q,setQ]=useState(""),[cat,setCat]=useState("All"),[mode,setMode]=useState("login"),[pending,setPending]=useState("");
@@ -1168,7 +1170,7 @@ export default function Site({view="home",slug}){
   if(!admin)return <section className="admin-login"><span className="pill">Admin</span><h2>Admin Panel</h2>
    <form className="card form admin-login-card" onSubmit={e=>submit(e,"admin")}>
    <label>Admin email</label><input name="email" type="email" required placeholder="Your admin email" autoComplete="username"/>
-   <label>Password</label><input name="password" type="password" required placeholder="••••••••"/>
+   <label>Password</label><PasswordField name="password" required placeholder="••••••••"/>
    <button className="btn red shine" style={{width:"100%"}}>Admin Login</button>
    <p className="muted">Use your private admin email and password.</p></form></section>;
   const unread=messages.filter(m=>!m.read).length,pendingCount=orders.filter(o=>o.status==="Pending").length,pendingReviews=(cms.courseReviews||[]).filter(r=>r.status==="pending").length;
@@ -1237,9 +1239,8 @@ export default function Site({view="home",slug}){
    <div className="oauth-divider"><span>or use email</span></div></>}
   {mode==="signup"&&<form onSubmit={e=>submit(e,"signup")}><label>Full Name</label><input name="name" required placeholder="Your name" autoComplete="name"/>
    <label>Email</label><input name="email" type="email" required placeholder="you@example.com" autoComplete="email"/>
-   <label>Password</label><div className="row"><input name="password" type={show?"text":"password"} required minLength={6} autoComplete="new-password" style={{flex:1}}/>
-   <button type="button" className="btn ghost" onClick={()=>setShow(!show)}>{show?"Hide":"👁 Show"}</button></div>
-   <label>Confirm Password</label><input name="confirmPassword" type={show?"text":"password"} required minLength={6} autoComplete="new-password"/>
+   <label>Password</label><PasswordField name="password" required minLength={6} autoComplete="new-password"/>
+   <label>Confirm Password</label><PasswordField name="confirmPassword" required minLength={6} autoComplete="new-password"/>
    <button className="btn red shine" style={{width:"100%"}}>Create Account</button>
    <p className="muted">A verification code will be sent to your email (Demo Mode shows it on screen; Supabase Auth emails it for real). After verifying you are logged in and returned to where you were.</p></form>}
   {mode==="verify"&&<><form onSubmit={e=>submit(e,"verify")}><p className="muted">Enter the 6-digit code sent to {pending}. The code is valid for 15 minutes.</p>
@@ -1248,8 +1249,7 @@ export default function Site({view="home",slug}){
    <form onSubmit={e=>submit(e,"resendVerify")} style={{marginTop:10}}>
    <button className="btn ghost" style={{width:"100%"}}>Resend Code</button></form></>}
   {mode==="login"&&<form onSubmit={e=>submit(e,"auth")}><label>Email</label><input name="email" type="email" required placeholder="you@example.com" autoComplete="email" defaultValue={pending||""}/>
-   <label>Password</label><div className="row"><input name="password" type={show?"text":"password"} required autoComplete="current-password" style={{flex:1}}/>
-   <button type="button" className="btn ghost" onClick={()=>setShow(!show)}>{show?"Hide":"👁 Show"}</button></div>
+   <label>Password</label><PasswordField name="password" required autoComplete="current-password"/>
    <button className="btn red shine" style={{width:"100%"}}>Login</button>
    <p className="muted"><a href="#" onClick={e=>{e.preventDefault();setMode("forgot")}}>Forgot password?</a>
    {" · "}New here? <a href="#" onClick={e=>{e.preventDefault();setMode("signup")}}>Create an account</a></p></form>}
@@ -1258,9 +1258,8 @@ export default function Site({view="home",slug}){
    <p className="muted"><a href="#" onClick={e=>{e.preventDefault();setMode("login")}}>← Back to Login</a></p></form>}
   {mode==="reset"&&<form onSubmit={e=>submit(e,"reset")}><p className="muted">Enter the reset code for {pending} (valid 15 minutes) and choose a new password.</p>
    <label>Reset Code</label><input name="code" required inputMode="numeric" autoComplete="one-time-code" placeholder="123456"/>
-   <label>New Password</label><div className="row"><input name="password" type={show?"text":"password"} required minLength={6} autoComplete="new-password" style={{flex:1}}/>
-   <button type="button" className="btn ghost" onClick={()=>setShow(!show)}>{show?"Hide":"👁 Show"}</button></div>
-   <label>Confirm New Password</label><input name="confirmPassword" type={show?"text":"password"} required minLength={6} autoComplete="new-password"/>
+   <label>New Password</label><PasswordField name="password" required minLength={6} autoComplete="new-password"/>
+   <label>Confirm New Password</label><PasswordField name="confirmPassword" required minLength={6} autoComplete="new-password"/>
    <button className="btn red shine" style={{width:"100%"}}>Change Password</button></form>}
   </>}
  </section>}
@@ -1330,15 +1329,15 @@ export default function Site({view="home",slug}){
       <button className="btn ghost" style={{width:"100%"}}>Cancel Email Change</button></form></>
     :<form className="card-form" onSubmit={e=>submit(e,"changeEmailRequest")}>
       <label>New Email</label><input name="newEmail" type="email" required placeholder="new@example.com" autoComplete="email"/>
-      <label>Current Password</label><input name="currentPassword" type="password" required autoComplete="current-password"/>
+      <label>Current Password</label><PasswordField name="currentPassword" required autoComplete="current-password"/>
       <button className="btn red shine" style={{width:"100%"}}>Send Verification Code</button>
       <p className="muted">We verify the new email with a code before switching your account to it.</p></form>}
    </div>
    <div className="card"><h3>Change Password</h3>
     <form className="card-form" onSubmit={e=>submit(e,"changePassword")}>
-     <label>Current Password</label><input name="currentPassword" type="password" required autoComplete="current-password"/>
-     <label>New Password</label><input name="newPassword" type="password" required minLength={6} autoComplete="new-password"/>
-     <label>Confirm New Password</label><input name="confirmPassword" type="password" required minLength={6} autoComplete="new-password"/>
+     <label>Current Password</label><PasswordField name="currentPassword" required autoComplete="current-password"/>
+     <label>New Password</label><PasswordField name="newPassword" required minLength={6} autoComplete="new-password"/>
+     <label>Confirm New Password</label><PasswordField name="confirmPassword" required minLength={6} autoComplete="new-password"/>
      <button className="btn red shine" style={{width:"100%"}}>Change Password</button>
      <p className="muted">Your current password is checked before the change is accepted.</p></form>
    </div>
