@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {supabase} from "../lib/supabase";
 import {seedCms,demoVideos,profileHighlights,philosophy,vision,experience,education,whyWorkWithMe,journey,workCategories,courseCategories,courseStatuses,proficiencyOptions} from "../lib/data";
 
 // Step 5: ERP-style admin panel + CMS.
@@ -202,7 +203,7 @@ export default function Site({view="home",slug}){
  const [cms,setCms]=useState(()=>seedCms()),[orders,setOrders]=useState([]),[accounts,setAccounts]=useState([]),[messages,setMessages]=useState([]);
  const [admin,setAdmin]=useState(false),[tab,setTab]=useState("dashboard"),[payMethod,setPayMethod]=useState("bKash");
  const [editPost,setEditPost]=useState(null),[editCourse,setEditCourse]=useState(null),[editSkill,setEditSkill]=useState(null); // null | "new" | slug/id
- const [notice,setNotice]=useState(""),[nextPath,setNextPath]=useState("");
+ const [notice,setNotice]=useState(""),[nextPath,setNextPath]=useState(""),[contactMailto,setContactMailto]=useState("");
 
  useEffect(()=>{
   const accs=(store.get("rr_accounts",[])||[]).map(a=>({...a,email:normEmail(a.email)}));
@@ -219,6 +220,17 @@ export default function Site({view="home",slug}){
   setQs(params.get("course")||"");setNextPath(safeNext(params.get("next")));
   if(params.get("mode")==="signup")setMode("signup");
  },[]);
+ useEffect(()=>{if(!supabase)return;let alive=true;
+  const apply=session=>{const u=session&&session.user;if(!alive||!u||!u.email)return;
+   const email=normEmail(u.email),name=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||email.split("@")[0];
+   const accs=store.get("rr_accounts",[])||[];
+   if(!accs.find(a=>normEmail(a.email)===email)){const next=[...accs,{name,email,verified:true,provider:u.app_metadata&&u.app_metadata.provider,at:new Date().toISOString()}];store.set("rr_accounts",next);setAccounts(next)}
+   store.set("rr_session",email);setUser({name,email});
+   const params=new URLSearchParams(location.search);
+   if(location.pathname==="/login"&&(location.hash.includes("access_token")||params.get("code")))location.href=safeNext(params.get("next"))||"/dashboard"};
+  supabase.auth.getSession().then(({data})=>apply(data.session));
+  const {data:sub}=supabase.auth.onAuthStateChange((_e,session)=>apply(session));
+  return ()=>{alive=false;sub.subscription.unsubscribe()}},[]);
  const channel=cms.settings.youtubeChannelUrl;
  useEffect(()=>{setVideos(null);
   fetch("/api/youtube?channel="+encodeURIComponent(channel||"")).then(r=>r.json())
@@ -257,7 +269,15 @@ export default function Site({view="home",slug}){
 
  const finishLogin=a=>{store.set("rr_session",a.email);setUser({name:a.name,email:a.email});
   location.href=nextPath||"/dashboard"};
- const submit=(e,kind)=>{e.preventDefault();const f=new FormData(e.target);
+ const oauthLogin=async provider=>{
+  if(!supabase){setMsg("Demo Mode: Continue with "+(provider==="google"?"Google":"Facebook")+" is ready in code, but it will work for real only after Supabase is connected and the "+(provider==="google"?"Google":"Facebook")+" provider is enabled in Supabase Auth. No account was created.");return}
+  const redirectTo=location.origin+"/login"+(nextPath?"?next="+encodeURIComponent(nextPath):"");
+  const {error}=await supabase.auth.signInWithOAuth({provider,options:{redirectTo}});
+  if(error)setMsg("Could not start "+provider+" login: "+error.message+" — check that this provider is enabled in Supabase Auth.")};
+ const logout=async()=>{localStorage.removeItem("rr_session");setUser(null);if(supabase)await supabase.auth.signOut()};
+ const copyText=async(text,label)=>{try{await navigator.clipboard.writeText(text);setMsg(label+" copied: "+text)}
+  catch(_){setMsg("Copy failed — please copy it manually: "+text)}};
+ const submit=async(e,kind)=>{e.preventDefault();const f=new FormData(e.target);
   if(kind==="signup"){const email=normEmail(f.get("email")),name=String(f.get("name")||"").trim();
    const pass=String(f.get("password")||"");
    if(!name||!validEmail(email)){setMsg("Please enter your name and a valid email address.");return}
@@ -353,9 +373,11 @@ export default function Site({view="home",slug}){
    if(free){upsertOrder(course,{type:"free",method:"Free",trx:"-",price:"Free",amount:0,status:"Approved"},
      "Enrolled! This free course is now unlocked in your dashboard.");return}
    if(!(Number(course.priceAmount)>0)){setMsg("The price for this course is not set yet, so no payment was taken. Please check back soon.");return}
+   const method=String(f.get("method")||"bKash");const payNum=method==="Nagad"?S.nagad:S.bkash;
+   if(!payNum){setMsg("The "+method+" payment number is not added yet, so no payment/order was taken. Please contact Rafsan or check back soon.");return}
    const trx=String(f.get("trx")||"").trim().toUpperCase();
    if(!/^[A-Z0-9]{6,}$/.test(trx)){setMsg("Please enter the correct bKash/Nagad TrxID (letters and numbers, at least 6 characters).");return}
-   upsertOrder(course,{type:"purchase",method:f.get("method"),trx,price:priceLabel(course),
+   upsertOrder(course,{type:"purchase",method,trx,price:priceLabel(course),
     amount:finalPrice(course),status:"Pending"},
     "Order submitted (Demo). Your course will unlock after admin approval. Track it in your dashboard.");
    e.target.reset()}
@@ -366,8 +388,18 @@ export default function Site({view="home",slug}){
    if(review.text){patchCms(c=>{c.courseReviews=[...(c.courseReviews||[]),review]},
     "Thank you! Your review was submitted and will appear here after admin approval.");e.target.reset()}}
   if(kind==="contact"){
-   saveMessages([...messages,{id:uid(),name:f.get("name"),email:f.get("email"),subject:f.get("subject"),message:f.get("message"),read:false,at:new Date().toISOString()}],
-    "Thank you for reaching out! Your message has been received. I'll get back to you as soon as possible.");e.target.reset()}
+   const entry={name:String(f.get("name")||"").trim(),email:normEmail(f.get("email")),
+    subject:String(f.get("subject")||"").trim(),message:String(f.get("message")||"").trim()};
+   if(!entry.name||!validEmail(entry.email)||!entry.message){setMsg("Please enter your name, a valid email address and your message.");return}
+   const mailto="mailto:"+S.email+"?subject="+encodeURIComponent(entry.subject||"Website message")
+    +"&body="+encodeURIComponent(entry.message+"\n\n— "+entry.name+" ("+entry.email+")");
+   if(supabase){
+    const {error}=await supabase.from("messages").insert(entry);
+    if(error){setContactMailto(mailto);setMsg("Your message could not be sent to the website inbox right now. Please use the \u201cSend via Email instead\u201d button below — nothing was lost.");return}
+    setContactMailto("");setMsg("Thank you for reaching out! Your message has been received in Rafsan's admin inbox. He will get back to you as soon as possible.");e.target.reset();return}
+   saveMessages([...messages,{id:uid(),...entry,read:false,at:new Date().toISOString()}]);
+   setContactMailto(mailto);
+   setMsg("Demo Mode: your message was saved only in this browser's demo admin inbox — it has NOT reached Rafsan yet. To reach him now, use the \u201cSend via Email instead\u201d button below. Once Supabase is connected, Send Message will deliver straight to his admin inbox.");e.target.reset()}
   if(kind==="admin"){
    if(String(f.get("email")||"").toLowerCase()==="admin@rafsan.local"&&f.get("password")==="admin123"){
     store.set("rr_admin",true);setAdmin(true);setMsg("Welcome, Admin (Demo login). Everything you change here updates the website immediately in this browser.")}
@@ -421,7 +453,7 @@ export default function Site({view="home",slug}){
   <div className="grid">
   <div className="card"><div className="badge-row"><span className="pill">Web Design</span></div><h3>Digitopol</h3>
   <p>An IT &amp; Digital Services initiative — a digital project by Rafsan Hossain Rafi.</p>
-  <div className="card-actions"><a className="btn ghost" href={S.digitopol}>digitopol.com</a></div></div>
+  <div className="card-actions"><a className="btn ghost" href={S.digitopol} target="_blank" rel="noreferrer">digitopol.com</a></div></div>
   <div className="card"><div className="badge-row" aria-hidden="true"/><h3>Project Samples Coming Soon</h3><p>{SEC.workDesc}</p>
   <div className="card-actions"><a className="btn ghost" href="/contact">Request Samples</a></div></div></div></section>;
 
@@ -643,7 +675,7 @@ export default function Site({view="home",slug}){
   <div className="grid"><div className="card"><h3>Get in Touch</h3>
   <p><b>Email Address</b><br/>{S.email}</p>
   <div className="row"><a className="btn red shine" href={"mailto:"+S.email}>Send Email</a>
-  <button className="btn ghost" onClick={()=>{navigator.clipboard&&navigator.clipboard.writeText(S.email);setMsg("Email address copied: "+S.email)}}>Copy Email</button></div>
+  <button className="btn ghost" onClick={()=>copyText(S.email,"Email address")}>Copy Email</button></div>
   <p style={{marginTop:18}}><b>WhatsApp</b><br/>{S.whatsapp?<a href={"https://wa.me/"+String(S.whatsapp).replace(/[^0-9]/g,"")}>{S.whatsapp}</a>
    :<span className="muted">Number placeholder — will be added from admin settings.</span>}</p>
   <h3 style={{marginTop:18}}>Connect With Me</h3>
@@ -655,7 +687,8 @@ export default function Site({view="home",slug}){
   <label>Subject</label><select name="subject"><option>Digital Marketing / Meta Ads</option><option>Video Editing</option><option>Web Design</option><option>Graphic Design</option><option>Course Question</option><option>Other</option></select>
   <label>Message</label><textarea name="message" required rows="5" placeholder="Tell me about your project…"/>
   <div className="card-foot"><button className="btn red shine" style={{width:"100%"}}>Send Message</button>
-  <p className="muted">Your message arrives in the admin panel Messages inbox.</p></div></form></div>
+  <p className="muted">{supabase?"Your message arrives in the admin panel Messages inbox.":"Demo Mode: until Supabase is connected, this form saves only in this browser — use Send Email to reach Rafsan directly."}</p>
+  {contactMailto&&<a className="btn ghost" style={{width:"100%",marginTop:10}} href={contactMailto}>Send via Email instead</a>}</div></form></div>
   <div className="card" style={{marginTop:16,textAlign:"center"}}>
   <h3>Let's Create Something Meaningful Together.</h3>
   <a className="btn red shine" href={"mailto:"+S.email}>Let's Connect</a></div></section>;
@@ -1054,7 +1087,7 @@ export default function Site({view="home",slug}){
   <div className="grid" style={{marginTop:16}}>{cms.media.length?cms.media.map(m=><div className="card" key={m.id}>
    <img className="card-img" src={m.url} alt={m.name}/><h3>{m.name}</h3>
    <p className="muted" style={{wordBreak:"break-all"}}>{m.url}</p>
-   <div className="card-actions"><button className="btn ghost small" onClick={()=>{navigator.clipboard&&navigator.clipboard.writeText(m.url);setMsg("Image URL copied: "+m.url)}}>Copy URL</button>
+   <div className="card-actions"><button className="btn ghost small" onClick={()=>copyText(m.url,"Image URL")}>Copy URL</button>
    <button className="btn danger small" onClick={()=>{if(confirm("Delete this image from the library?"))
     patchCms(c=>{c.media=c.media.filter(x=>x.id!==m.id)},"Image deleted from the library.")}}>Delete</button></div></div>)
   :<div className="card"><p className="muted">No images yet. Add your first image URL above.</p></div>}</div></div>;
@@ -1133,7 +1166,7 @@ export default function Site({view="home",slug}){
  <a className="btn red shine" href="/contact">Let's Talk</a></div></div></header>
 
  <main className="wrap">
- <div className="demo">Demo Mode — connect Supabase to enable real login and database. Admin changes are saved in this browser (rr_cms) until then.</div>
+ {!supabase&&<div className="demo">Demo Mode — connect Supabase to enable real login and database. Admin changes are saved in this browser (rr_cms) until then.</div>}
  {msg&&<div className="demo" role="status">{msg}</div>}
 
  {view==="home"&&<><div className="hero"><div className="hero-grid"><div className="hero-copy"><span className="pill">{H.badge}</span>
@@ -1160,9 +1193,14 @@ export default function Site({view="home",slug}){
   {nextPath&&!user&&<p className="muted">After login you will return to <b>{nextPath}</b> to continue where you left off.</p>}
   {user?<div className="card"><p>Logged in as <b>{user.name}</b> ({user.email}).</p>
    <div className="row"><a className="btn red shine" href={nextPath||"/dashboard"}>{nextPath?"Continue":"Go to Dashboard"}</a>
-   <button className="btn ghost" onClick={()=>{localStorage.removeItem("rr_session");setUser(null);setMsg("Logged out.")}}>Logout</button></div></div>
+   <button className="btn ghost" onClick={async()=>{await logout();setMsg("Logged out.")}}>Logout</button></div></div>
   :<><div className="row">{[["login","Login"],["signup","Sign Up"]].map(([m,l])=><button key={m} type="button"
    className={"btn "+(mode===m?"red shine":"ghost")} onClick={()=>setMode(m)}>{l}</button>)}</div>
+  {(mode==="login"||mode==="signup")&&<><div className="oauth-buttons">
+   <button type="button" className="btn oauth google" onClick={()=>oauthLogin("google")}><span className="oauth-mark google-mark" aria-hidden="true">G</span>Continue with Google</button>
+   <button type="button" className="btn oauth facebook" onClick={()=>oauthLogin("facebook")}><span className="oauth-mark" aria-hidden="true">f</span>Continue with Facebook</button></div>
+   <p className="muted oauth-note">{supabase?"Google/Facebook login works after each provider is enabled in Supabase Auth.":"Demo Mode — Google/Facebook buttons are ready, but real login starts after Supabase is connected and each provider is enabled."}</p>
+   <div className="oauth-divider"><span>or use email</span></div></>}
   {mode==="signup"&&<form onSubmit={e=>submit(e,"signup")}><label>Full Name</label><input name="name" required placeholder="Your name" autoComplete="name"/>
    <label>Email</label><input name="email" type="email" required placeholder="you@example.com" autoComplete="email"/>
    <label>Password</label><div className="row"><input name="password" type={show?"text":"password"} required minLength={6} autoComplete="new-password" style={{flex:1}}/>
@@ -1217,7 +1255,7 @@ export default function Site({view="home",slug}){
    <select name="method" value={payMethod} onChange={e=>setPayMethod(e.target.value)}><option>bKash</option><option>Nagad</option></select>
    {payNumber?<p>Send <b>{priceLabel(course)}</b> to this {payMethod} number: <b>{payNumber}</b>
      <button type="button" className="btn ghost small" style={{marginLeft:10}}
-      onClick={()=>{navigator.clipboard&&navigator.clipboard.writeText(payNumber);setMsg(payMethod+" number copied: "+payNumber)}}>Copy Number</button></p>
+      onClick={()=>copyText(payNumber,payMethod+" number")}>Copy Number</button></p>
     :<p className="muted">{payMethod} number: to be added from the admin panel Settings (placeholder for now). Send payment, then enter your TrxID.</p>}
    <label>TrxID</label><input name="trx" required placeholder="e.g. 9HX7K2LMNP" autoComplete="off"/>
    <button className="btn red shine" style={{width:"100%"}}>Submit Order</button>
@@ -1244,7 +1282,7 @@ export default function Site({view="home",slug}){
      :<p>No purchases yet.{myOrders.length?" Pre-enrollments are free and listed under My Courses.":""}</p>}</div>
    <div className="card"><h3>Profile</h3><p>{user.name}<br/><span className="muted">{user.email}</span></p>
     <p className="muted">Your courses stay tied to this account: logout hides them, logging back in restores access.</p>
-    <div className="card-actions"><button className="btn ghost" onClick={()=>{localStorage.removeItem("rr_session");setUser(null);
+    <div className="card-actions"><button className="btn ghost" onClick={async()=>{await logout();
      setMsg("Logged out. Your courses are hidden until you log in again.")}}>Logout</button></div></div>
    </div>
    <div className="grid" style={{marginTop:16}}>
