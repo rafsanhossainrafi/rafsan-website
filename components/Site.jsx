@@ -106,7 +106,7 @@ const fmtDate=iso=>{try{return new Date(iso).toLocaleString("en-GB",{day:"numeri
 // instant preview. The chosen value is submitted through the hidden "image" field.
 // When Supabase is connected, uploads go to Supabase Storage and the stored URL
 // is saved in the posts/courses image column instead of a data URL.
-function CoverImageField({initial="",label="Cover Image"}){
+function CoverImageField({initial="",label="Cover Image",name="image"}){
  const [value,setValue]=useState(initial||""),[error,setError]=useState("");
  const onFile=e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
   if(!file.type.startsWith("image/")){setError("Please choose an image file (JPG, PNG, WebP…).");return}
@@ -122,7 +122,7 @@ function CoverImageField({initial="",label="Cover Image"}){
   reader.onerror=()=>setError("Could not read that file. Please try again.");
   reader.readAsDataURL(file)};
  return <div className="cover-field"><label>{label}</label>
-  <input type="hidden" name="image" value={value}/>
+  <input type="hidden" name={name} value={value}/>
   {value?<img className="cover-preview" src={value} alt="Cover image preview"/>
    :<div className="cover-empty">No cover image yet — upload one from your device or paste an image URL below.</div>}
   <div className="row">
@@ -233,6 +233,7 @@ export default function Site({view="home",slug}){
  const saveAccounts=next=>{setAccounts(next);store.set("rr_accounts",next)};
 
  const S=cms.settings,H=cms.hero,SEC=cms.sections;
+ const profilePhoto=theme==="light"?(H.photoLight||H.photoDark||""):(H.photoDark||H.photoLight||"");
  const launchedCourses=cms.courses.filter(isPublicCourse);
  const publishedPosts=cms.posts.filter(p=>p.status!=="draft");
  const allCategories=[...new Set([...(cms.categories||[]),...cms.posts.map(p=>p.cat),...cms.courses.map(c=>c.cat)].filter(Boolean))];
@@ -604,7 +605,7 @@ export default function Site({view="home",slug}){
   {String(SEC.aboutBody||"").split(/\n\s*\n/).map((para,i)=><p key={i} className="article-p">{para}</p>)}
   <div className="row"><a className="btn red shine" href="/services">View My Services</a><a className="btn ghost" href="/work">Explore My Work</a>
   <a className="btn ghost" href="/contact">Let's Connect</a>{cvButton()}</div></div>
-  <div><div className="card"><div className="thumb" style={{minHeight:220}}>Photo placeholder — Rafsan's photo will be added here</div>
+  <div><div className="card">{profilePhoto?<img className="about-photo" src={profilePhoto} alt="Rafsan Hossain Rafi — professional portrait"/>:<div className="thumb" style={{minHeight:220}}>Photo placeholder — Rafsan's photo will be added here</div>}
   <h3>Profile Highlights</h3>
   {profileHighlights.map(([k,v])=><p key={k}><b>{k}</b><br/><span className="muted">{v}</span></p>)}</div>
   <div className="card" style={{marginTop:16}}><h3>{philosophy.title}</h3><p>{philosophy.text}</p></div>
@@ -626,7 +627,16 @@ export default function Site({view="home",slug}){
     <span className="timeline-dot">{i+1}</span><div className="card"><h3 style={{margin:0}}>{step}</h3></div></div>)}</div></section>
   {renderServices()}</>;
 
- const socialLinks=[["LinkedIn",S.linkedin],["Facebook",S.facebook],["Instagram",S.instagram],["TikTok",S.tiktok||"https://www.tiktok.com/@iamrafsanrafi"],["YouTube",S.youtubeChannelUrl]];
+ const socialLinks=[["Facebook",S.facebook],["Instagram",S.instagram],["YouTube",S.youtubeChannelUrl],["LinkedIn",S.linkedin],["TikTok",S.tiktok||"https://www.tiktok.com/@iamrafsanrafi"]].filter(([,href])=>href);
+ const socialIcon=label=>{
+  const common={width:20,height:20,viewBox:"0 0 24 24","aria-hidden":true,focusable:false};
+  if(label==="Facebook")return <svg {...common} fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.6-.1-1.4-.2-2.2-.2-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7h3z"/></svg>;
+  if(label==="Instagram")return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>;
+  if(label==="YouTube")return <svg {...common} fill="currentColor"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12z"/></svg>;
+  if(label==="LinkedIn")return <svg {...common} fill="currentColor"><circle cx="6.8" cy="6.8" r="1.9"/><path d="M5.2 9.8h3.2V20H5.2zM10.6 20v-10.2h3v1.4c.6-1 1.7-1.7 3.1-1.7 2.3 0 3.9 1.5 3.9 4.4V20h-3.2v-5.4c0-1.2-.5-1.9-1.5-1.9s-1.7.7-1.7 1.9V20z"/></svg>;
+  return <svg {...common} fill="currentColor"><path d="M16.6 3c.4 2 1.7 3.4 3.9 3.7v3c-1.5 0-2.8-.5-3.9-1.3v6.4c0 3.4-2.4 5.7-5.6 5.7A5.4 5.4 0 0 1 5.5 15c0-3.2 2.7-5.6 6-5.3v3.1c-1.6-.4-3 .7-3 2.2 0 1.3 1 2.3 2.3 2.3 1.5 0 2.6-1.1 2.6-2.9V3h3.2z"/></svg>};
+ const socialIcons=(cls="")=><div className={"social-icons "+cls}>{socialLinks.map(([label,href])=>
+  <a key={label} className="social-icon" href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>{socialIcon(label)}</a>)}</div>;
  const cvButton=(cls="btn ghost")=><a className={cls} href="/Rafsan_Hossain_CV.pdf" download>⬇ Download CV</a>;
  const renderContact=()=><section><span className="pill">Contact</span><h2 style={{marginTop:14}}>{SEC.contactTitle}</h2>
   {SEC.contactIntro&&<p className="muted" style={{marginTop:-12,marginBottom:20}}>{SEC.contactIntro}</p>}
@@ -638,7 +648,7 @@ export default function Site({view="home",slug}){
    :<span className="muted">Number placeholder — will be added from admin settings.</span>}</p>
   <h3 style={{marginTop:18}}>Connect With Me</h3>
   <p>Follow my journey, explore my work, and stay connected through my social platforms.</p>
-  <div className="row">{socialLinks.map(([label,href])=><a className="btn ghost" key={label} href={href}>{label}</a>)}{cvButton()}</div></div>
+  <div className="row">{socialIcons()}{cvButton()}</div></div>
   <form className="card" onSubmit={e=>submit(e,"contact")}>
   <label>Full Name</label><input name="name" required placeholder="Your name"/>
   <label>Email Address</label><input name="email" type="email" required placeholder="you@example.com"/>
@@ -975,7 +985,7 @@ export default function Site({view="home",slug}){
 
  const renderAdminSections=()=><div><h3 style={{marginTop:0}}>Hero, Sections &amp; Services</h3>
   <form className="card admin-form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.target);
-   patchCms(c=>{["badge","name","positioning","tagline","title","subtitle","subtitle2","primaryLabel","primaryHref","secondaryLabel","secondaryHref","marquee"]
+   patchCms(c=>{["badge","name","positioning","tagline","title","subtitle","subtitle2","primaryLabel","primaryHref","secondaryLabel","secondaryHref","marquee","photoDark","photoLight"]
     .forEach(k=>c.hero[k]=String(f.get("hero_"+k)||""));
     ["servicesTitle","servicesIntro","coursesTitle","coursesIntro","skillsTitle","skillsIntro","blogTitle","blogIntro","workTitle","workIntro","workDesc","aboutTitle","aboutIntro","aboutBody","contactTitle","contactIntro","footerText"]
     .forEach(k=>c.sections[k]=String(f.get("sec_"+k)||""))},
@@ -993,6 +1003,9 @@ export default function Site({view="home",slug}){
    <div><label>Secondary button label</label><input name="hero_secondaryLabel" defaultValue={H.secondaryLabel}/></div>
    <div><label>Secondary button link</label><input name="hero_secondaryHref" defaultValue={H.secondaryHref}/></div></div>
    <label>Scrolling marquee text</label><input name="hero_marquee" defaultValue={H.marquee}/>
+   <div className="form-grid"><CoverImageField key={"photo-dark-"+(H.photoDark||"")} initial={H.photoDark||"/rafsan-dark.webp"} label="Profile Photo — Dark Mode (upload or URL)" name="hero_photoDark"/>
+   <CoverImageField key={"photo-light-"+(H.photoLight||"")} initial={H.photoLight||"/rafsan-light.webp"} label="Profile Photo — Light Mode (upload or URL)" name="hero_photoLight"/></div>
+   <p className="muted">These photos show in the homepage hero and About section, and switch automatically with the Dark/Light theme. Upload a new photo or paste an image URL, then Save — after deploy you can change them here any time (Demo Mode saves in this browser; with Supabase they upload to Storage).</p>
    <h3 style={{marginTop:24}}>Section Headings &amp; Text</h3>
    <div className="form-grid"><div><label>Services title</label><input name="sec_servicesTitle" defaultValue={SEC.servicesTitle}/></div>
    <div><label>Courses title</label><input name="sec_coursesTitle" defaultValue={SEC.coursesTitle}/></div>
@@ -1123,16 +1136,17 @@ export default function Site({view="home",slug}){
  <div className="demo">Demo Mode — connect Supabase to enable real login and database. Admin changes are saved in this browser (rr_cms) until then.</div>
  {msg&&<div className="demo" role="status">{msg}</div>}
 
- {view==="home"&&<><div className="hero"><span className="pill">{H.badge}</span>
+ {view==="home"&&<><div className="hero"><div className="hero-grid"><div className="hero-copy"><span className="pill">{H.badge}</span>
   {H.name&&<p style={{margin:"18px 0 0",fontWeight:800,letterSpacing:1.2,fontSize:15,color:"var(--ink)"}}>{H.name}</p>}
-  {H.positioning&&<p style={{margin:"6px 0 0",fontSize:16}}>{H.positioning}</p>}
+  {H.positioning&&<p style={{margin:"6px 0 0",fontSize:16}}>{H.positioning}</p>}{socialIcons("hero-social")}
   <h1>{H.title}</h1>
   <p>{H.subtitle}</p><p>{H.subtitle2}</p>
   {H.tagline&&<p style={{fontWeight:700,color:"var(--ink)"}}>{H.tagline}</p>}
   <div className="row"><a className="btn red shine" href={H.primaryHref}>{H.primaryLabel}</a>
   <a className="btn ghost" href={H.secondaryHref}>{H.secondaryLabel}</a>{cvButton()}</div>
-  <div className="row" style={{marginTop:18}}>{socialLinks.map(([label,href])=>
-   <a className="btn ghost small" key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></div>
+</div>
+  {profilePhoto&&<figure className="hero-photo"><img src={profilePhoto} alt="Rafsan Hossain Rafi — professional portrait"/></figure>}
+  </div></div>
   <div className="marquee"><div>{H.marquee} {H.marquee}&nbsp;</div></div>
   {renderServices()}{renderSkills(true)}{renderWhy()}{renderCourses()}{renderWork()}{renderBlog(true)}{renderYouTube()}{renderContact()}</>}
 
@@ -1266,7 +1280,7 @@ export default function Site({view="home",slug}){
   <div className="footer-grid">
    <div><p className="logo" style={{fontSize:16,letterSpacing:.4,margin:"0 0 8px",color:"var(--ink)"}}>RAFSAN HOSSAIN RAFI<b>.</b></p>
    <p style={{margin:"0 0 8px"}}>Digital Professional | Web Designer | Digital Marketer</p>
-   <p style={{margin:0}}>{SEC.footerText}</p></div>
+   <p style={{margin:0}}>{SEC.footerText}</p>{socialIcons("footer-social")}</div>
    <div><h4 className="footer-h">Quick Links</h4><div className="footer-links">
    {[["Home","/"],["About","/about"],["Services","/services"],["Courses","/courses"],["Tutorials","/tutorials"],["Work","/work"],["Contact","/contact"]]
     .map(([label,href])=><a key={label} href={href}>{label}</a>)}</div></div>
@@ -1274,7 +1288,8 @@ export default function Site({view="home",slug}){
    {["Web Design","Digital Marketing","Meta Marketing","Social Media Management","Video Editing","Graphic Design","Generative AI"]
     .map(label=><a key={label} href="/services">{label}</a>)}</div></div>
    <div><h4 className="footer-h">Connect</h4><div className="footer-links">
-   {socialLinks.map(([label,href])=><a key={label} href={href}>{label}</a>)}
+   <a href="/login">Login</a><a href="/dashboard">Dashboard</a><a href="/courses">Courses</a>
+   <a href="/tutorials">Tutorials</a><a href="/Rafsan_Hossain_CV.pdf" download>Download CV</a>
    <a href={"mailto:"+S.email}>Email</a><a href="/admin">Admin</a></div></div>
   </div>
   <div className="footer-bottom">
