@@ -695,6 +695,36 @@ export default function Site({view="home",slug}){
   <h3>Let's Create Something Meaningful Together.</h3>
   <a className="btn red shine" href={"mailto:"+S.email}>Let's Connect</a></div></section>;
 
+
+ const renderLegal=kind=>{const privacy=kind==="privacy";return <section><div style={{maxWidth:860,margin:"0 auto"}}>
+  <span className="pill">Legal</span><h2 style={{marginTop:14}}>{privacy?"Privacy Policy":"Terms & Conditions"}</h2>
+  <p className="muted">Last updated: December 23, 2026 · Questions: <a href={"mailto:"+S.email}>{S.email}</a></p>
+  <div className="card legal">
+  {privacy?<>
+  <h3>What this policy covers</h3><p>This Privacy Policy explains what information this website (rafsanhossainrafi.vercel.app), operated by Rafsan Hossain Rafi, collects and how it is used. By using the website you agree to this policy.</p>
+  <h3>Information you provide</h3><p>When you create an account we store your name and email address. When you send a message through the Contact page we receive your name, email, subject and message. When you enrol in or buy a course we store your enrolment, order and payment reference (such as the bKash/Nagad sender number and transaction ID you submit for verification). If you write a course review, we store the review with your account.</p>
+  <h3>Google and Facebook sign-in</h3><p>If you choose Continue with Google or Continue with Facebook, the provider shares your basic profile information (name and email address) with us so we can create and recognise your account. We never receive or store your Google or Facebook password.</p>
+  <h3>How information is used</h3><p>Your information is used only to operate the website: managing your account, giving you access to courses you enrol in, verifying course payments, replying to your messages, and improving the website. We do not sell your personal information to anyone.</p>
+  <h3>Where information is stored</h3><p>Account, course, order and message data is stored with Supabase, our database and authentication provider. The website itself is hosted on Vercel. These providers process data on our behalf under their own security practices.</p>
+  <h3>Cookies and browser storage</h3><p>The website uses essential cookies/storage to keep you signed in and to remember choices such as dark or light mode. Tutorial videos are loaded from YouTube, which may set its own cookies when a video plays.</p>
+  <h3>Your choices</h3><p>You may ask us to correct or delete your account information at any time by emailing rafirafsanhossain@gmail.com. Deleting an account also removes access to courses tied to that account.</p>
+  <h3>Changes to this policy</h3><p>This policy may be updated as the website grows (for example when new payment methods are added). The latest version will always be on this page.</p>
+  </>:<>
+  <h3>Using this website</h3><p>These Terms govern your use of this website, operated by Rafsan Hossain Rafi. By browsing the website, creating an account or enrolling in a course, you agree to these Terms.</p>
+  <h3>Accounts</h3><p>You are responsible for keeping your account login details safe and for activity under your account. Course access is tied to the account that enrolled or paid; logging out removes access until you log back in with the same account. Do not share your account with others.</p>
+  <h3>Courses</h3><p>Course details, prices and availability are shown on each course page. Courses marked Upcoming are not yet available, and pre-enrolling does not guarantee a launch date. Course content is for your personal learning only — do not copy, redistribute or resell it.</p>
+  <h3>Payments</h3><p>Paid courses are currently paid manually by bKash or Nagad: you send payment to the number shown at checkout and submit your sender number and transaction ID. Access is unlocked after the payment is verified and approved. Submitting false payment information may result in the order being rejected and the account being restricted.</p>
+  <h3>Refunds</h3><p>If a payment was made by mistake or a paid course cannot be provided, contact rafirafsanhossain@gmail.com and the case will be reviewed fairly. Refunds are not guaranteed once course access has been granted and used.</p>
+  <h3>Services</h3><p>Service descriptions on this website are general information, not a contract. Any project work, pricing and timelines are agreed separately in writing before work begins. Marketing and SEO results depend on many factors and are never guaranteed.</p>
+  <h3>Content and intellectual property</h3><p>Text, design, photos, videos and course materials on this website belong to Rafsan Hossain Rafi unless stated otherwise. You may not reuse them commercially without permission.</p>
+  <h3>Acceptable use</h3><p>Do not misuse the website: no attempts to break security, access other users' accounts or data, submit spam or false information, or disrupt the service.</p>
+  <h3>Limitation of liability</h3><p>The website is provided as-is. We work to keep information accurate and the site available, but we are not liable for losses arising from downtime, errors, or decisions made based on website content.</p>
+  <h3>Changes to these Terms</h3><p>These Terms may be updated as the website and courses develop. Continued use of the website after changes means you accept the updated Terms.</p>
+  </>}
+  </div>
+  <div className="row" style={{justifyContent:"center",marginTop:18}}><a className="btn ghost" href={privacy?"/terms":"/privacy"}>{privacy?"Read Terms & Conditions":"Read Privacy Policy"}</a><a className="btn red shine" href="/contact">Contact</a></div>
+ </div></section>};
+
  // ---------- Admin panel (Step 5) ----------
  const statusPill=s=><span className={"pill "+(s==="Approved"?"ok":s==="Rejected"?"bad":"warn")}>{s}</span>;
  const setOrderStatus=(id,status)=>{
@@ -1189,7 +1219,7 @@ export default function Site({view="home",slug}){
  {view==="services"&&renderServices()}{view==="work"&&renderWork()}
  {view==="courses"&&renderCourses()}{view==="course"&&renderCourseDetail()}
  {(view==="blog"||view==="tutorials")&&<>{renderBlog(false)}{renderYouTube()}</>}
- {view==="post"&&renderPost()}{view==="contact"&&renderContact()}{view==="about"&&renderAbout()}
+ {view==="post"&&renderPost()}{view==="contact"&&renderContact()}{(view==="privacy"||view==="terms")&&renderLegal(view)}{view==="about"&&renderAbout()}
  {view==="admin"&&renderAdmin()}{view==="notfound"&&<section className="form"><h2>404 — Page Not Found</h2><p className="muted">The page you are looking for does not exist or has moved.</p><div className="row"><a className="btn red shine" href="/">Go to Home</a><a className="btn ghost" href="/courses">View Courses</a></div></section>}
 
  {view==="login"&&<section className="form"><h2>{user?"You Are Logged In":mode==="signup"?"Create Account":mode==="verify"?"Verify Your Email":mode==="forgot"?"Forgot Password":mode==="reset"?"Reset Password":"Login"}</h2>
@@ -1337,6 +1367,7 @@ export default function Site({view="home",slug}){
    <span>© {new Date().getFullYear()} Rafsan Hossain Rafi. All Rights Reserved.</span>
    <span>Designed with creativity and built with passion.</span>
    <span className="footer-tagline">{H.tagline||"Building Digital Experiences. Creating Meaningful Impact."}</span>
+   <span className="footer-legal"><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms & Conditions</a></span>
   </div>
  </div></footer></>;
 }
